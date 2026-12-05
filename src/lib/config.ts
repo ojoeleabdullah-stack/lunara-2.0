@@ -31,6 +31,16 @@ export function appUrl(): string {
   const configured =
     process.env.APP_URL?.trim() || process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
+
+  // Vercel injects these at runtime; use them so share links are correct even
+  // before APP_URL is configured.
+  const vercel =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
+  if (vercel) {
+    return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+  }
+
   return isProduction ? "https://lunara.ng" : "http://localhost:3000";
 }
 

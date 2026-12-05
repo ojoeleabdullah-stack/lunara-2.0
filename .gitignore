@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+dist
+.data
+.env
+.env.local
+.cookies.txt
+*.tsbuildinfo
+*.log
+.DS_Store

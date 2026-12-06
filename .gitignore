@@ -5,7 +5,11 @@ dist
 .data
 .env
 .env.local
+.env*.local
+!.env.example
 .cookies.txt
 *.tsbuildinfo
 *.log
 .DS_Store
+
+.vercel

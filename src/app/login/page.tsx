@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
+import { phoneOnlyAuth } from "@/lib/config";
 import { Brand } from "@/components/Brand";
 import { LoginForm } from "@/components/LoginForm";
 
@@ -21,6 +22,7 @@ export default async function LoginPage({
   if (user?.orgId) redirect("/app");
 
   const params = await searchParams;
+  const phoneOnly = phoneOnlyAuth();
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.05fr_.95fr]">
@@ -82,8 +84,9 @@ export default async function LoginPage({
               RUN THE TOURNAMENT.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-mute">
-              Phone number and a one-time code. First time here? We create your
-              organisation and your first workspace after you verify.
+              {phoneOnly
+                ? "Enter your phone number to open your console. First time here? We create your organisation and your first workspace."
+                : "Phone number and a one-time code. First time here? We create your organisation and your first workspace after you verify."}
             </p>
           </div>
 
@@ -93,7 +96,7 @@ export default async function LoginPage({
             </p>
           )}
 
-          <LoginForm />
+          <LoginForm phoneOnly={phoneOnly} />
         </div>
       </section>
     </main>

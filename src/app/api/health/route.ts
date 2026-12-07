@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { configIssues, otpPreviewEnabled, paystackSecret, termiiConfig } from "@/lib/config";
+import {
+  authMode,
+  configIssues,
+  otpPreviewEnabled,
+  paystackSecret,
+  termiiConfig,
+} from "@/lib/config";
 import { pingDatabase } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +21,7 @@ export async function GET(): Promise<Response> {
       ok,
       time: new Date().toISOString(),
       database,
+      authMode: authMode(),
       services: {
         sms: Boolean(termiiConfig().apiKey),
         otpPreview: otpPreviewEnabled(),

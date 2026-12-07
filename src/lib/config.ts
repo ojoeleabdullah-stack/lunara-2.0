@@ -65,6 +65,21 @@ export function otpPreviewEnabled(): boolean {
   return !isProduction && process.env.DEV_SHOW_OTP === "1";
 }
 
+/**
+ * Temporary authentication switch. OTP is the default and the only mode that
+ * proves the person controls the phone number. `AUTH_MODE=phone` deliberately
+ * skips verification and must only be used for a short pilot.
+ */
+export type AuthMode = "otp" | "phone";
+
+export function authMode(): AuthMode {
+  return process.env.AUTH_MODE?.trim().toLowerCase() === "phone" ? "phone" : "otp";
+}
+
+export function phoneOnlyAuth(): boolean {
+  return authMode() === "phone";
+}
+
 export function paystackSecret(): string | null {
   return process.env.PAYSTACK_SECRET_KEY?.trim() || null;
 }
@@ -111,7 +126,14 @@ export function configIssues(): ConfigIssue[] {
     });
   }
 
-  if (!termiiConfig().apiKey) {
+  if (phoneOnlyAuth()) {
+    issues.push({
+      key: "AUTH_MODE",
+      message:
+        "Phone-only sign-in is active. No OTP is required; switch AUTH_MODE to otp to restore verification.",
+      severity: "warning",
+    });
+  } else if (!termiiConfig().apiKey) {
     issues.push({
       key: "TERMII_API_KEY",
       message: "Not set. Sign-in codes cannot be sent unless DEV_SHOW_OTP=1 locally.",

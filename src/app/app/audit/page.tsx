@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const ACTION_LABELS: Record<string, string> = {
   "auth.signup": "Account created",
   "auth.login": "Signed in",
+  "auth.phone_login": "Signed in (phone only)",
   "profile.updated": "Profile updated",
   "tournament.created": "Tournament created",
   "tournament.updated": "Tournament updated",

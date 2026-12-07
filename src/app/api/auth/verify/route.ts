@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { setSessionCookie } from "@/lib/auth";
+import { phoneOnlyAuth } from "@/lib/config";
 import { one, q } from "@/lib/db";
 import { crossOriginResponse, isSameOrigin } from "@/lib/http";
 import { normalisePhone, verifyOtp } from "@/lib/otp";
@@ -20,9 +21,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid phone number." }, { status: 400 });
   }
 
-  const verified = await verifyOtp(phone, String(body.code ?? ""));
-  if (!verified.ok) {
-    return NextResponse.json(verified, { status: 400 });
+  const phoneOnly = phoneOnlyAuth();
+
+  if (!phoneOnly) {
+    const verified = await verifyOtp(phone, String(body.code ?? ""));
+    if (!verified.ok) {
+      return NextResponse.json(verified, { status: 400 });
+    }
   }
 
   const name = String(body.name ?? "").trim().slice(0, 80) || null;
@@ -78,8 +83,12 @@ export async function POST(request: Request) {
       [
         user.id,
         orgId,
-        created ? "auth.signup" : "auth.login",
-        JSON.stringify({ phone }),
+        created
+          ? "auth.signup"
+          : phoneOnly
+            ? "auth.phone_login"
+            : "auth.login",
+        JSON.stringify(phoneOnly ? { phone, mode: "phone_only" } : { phone }),
       ],
     );
   }

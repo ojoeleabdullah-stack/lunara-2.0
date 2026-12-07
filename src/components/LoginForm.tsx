@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function LoginForm() {
+export function LoginForm({ phoneOnly = false }: { phoneOnly?: boolean }) {
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -11,6 +11,29 @@ export function LoginForm() {
   const [devCode, setDevCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  async function phoneSignIn(event: React.FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, name, orgName }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? "Could not sign you in.");
+        return;
+      }
+      window.location.href = data.redirect ?? "/app";
+    } catch {
+      setError("Network problem. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function requestCode(event: React.FormEvent) {
     event.preventDefault();
@@ -57,6 +80,89 @@ export function LoginForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (phoneOnly) {
+    return (
+      <div className="w-full">
+        <form onSubmit={phoneSignIn} className="space-y-5">
+          <div>
+            <label
+              htmlFor="phone"
+              className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-mute"
+            >
+              Phone number
+            </label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              placeholder="080 1234 5678"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              className="w-full rounded-xl border border-line bg-panel px-4 py-3.5 text-lg tracking-wide text-bone outline-none placeholder:text-mute/50 focus:border-lime"
+              required
+            />
+            <p className="mt-2 text-xs text-mute">
+              Enter the number you use for this competition.
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="name"
+                className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-mute"
+              >
+                Your name
+              </label>
+              <input
+                id="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Abdullah O."
+                className="w-full rounded-xl border border-line bg-panel px-3.5 py-3 text-sm text-bone outline-none placeholder:text-mute/40 focus:border-lime"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="org"
+                className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-mute"
+              >
+                Organisation
+              </label>
+              <input
+                id="org"
+                value={orgName}
+                onChange={(event) => setOrgName(event.target.value)}
+                placeholder="Lekki Estate League"
+                className="w-full rounded-xl border border-line bg-panel px-3.5 py-3 text-sm text-bone outline-none placeholder:text-mute/40 focus:border-lime"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-mute">
+            First time? Add your name and organisation. Returning organisers can leave
+            these blank.
+          </p>
+
+          {error && (
+            <p className="rounded-lg border border-red/30 bg-red/10 px-3 py-2 text-sm text-red">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-lime px-4 py-3.5 font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-lime-dim disabled:opacity-60"
+          >
+            {loading ? "Opening…" : "Enter the console"}
+          </button>
+        </form>
+      </div>
+    );
   }
 
   return (

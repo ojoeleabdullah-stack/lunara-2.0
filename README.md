@@ -104,6 +104,9 @@ services (SMS, Paystack) are configured.
    provider requires TLS). The schema is applied automatically on first connection.
 2. Set `SESSION_SECRET` to at least 32 random characters, `APP_URL` to the public origin,
    `TERMII_API_KEY`/`TERMII_SENDER_ID` for real SMS, and Paystack keys for cards.
+   `AUTH_MODE=otp` is the default. `AUTH_MODE=phone` temporarily skips OTP and lets a
+   phone number sign in directly; use it only for a short pilot and switch back to `otp`
+   as soon as possible.
 3. Leave `DEV_SHOW_OTP` unset; it is ignored when `NODE_ENV=production`.
 4. Run `npm run build && npm start`. Verify `GET /api/health` returns `ok: true`.
 5. Add RLS policies keyed on the session user and organisation before exposing the
